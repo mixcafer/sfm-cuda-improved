@@ -1,0 +1,37 @@
+# instantsfm
+
+输入一组无序照片和已知内参，在 GPU 上估计相机位姿、三角化稀疏点，再用 InstantGS 优化出 3D Gaussian 地图。无需预训练权重、输入位姿或安装 COLMAP。当前版本按整组照片做全局重建，可实时浏览建好的地图。
+
+## 安装
+
+按 [英文安装说明](README.md#build) 准备 CUDA 工具链、PyTorch 和 Python 环境，运行 `make JOBS=6` 和 `make test`。测试会自行生成图像，检查相机恢复、留出图隔离、PLY 导出和重新渲染。只需 SfM 时可运行 `make sfm`。
+
+## 从照片建图
+
+照片应已去畸变，尺寸相同，共用一组针孔内参。以下四个数是像素单位的 fx、fy、cx、cy 示例，使用时换成实际值。输出目录应为空，且位于输入目录之外。
+
+```bash
+python reconstruct.py photos --intrinsics 1050 1050 800 600 --out runs/demo
+python view.py runs/demo --snapshot runs/demo/preview.png
+```
+
+已有 COLMAP 格式的场景，可直接读照片和相机内参。程序重新估计位姿及三维点。下面的命令每八张留出一张，预热一次再测三次。
+
+```bash
+python reconstruct.py /data/room --holdout 8 --warmup 1 --repeats 3 --compact --out runs/room
+```
+
+只导出 COLMAP 稀疏模型，运行 `python fast_sfm/resident.py /data/room --out runs/poses`。详细参数见 [SfM 文档](fast_sfm/README.md)。
+
+## 查看结果
+
+- `scene.ply` 默认采用通用 float32 格式，加 `--compact` 可保存为 InstantGS 压缩格式。
+- `sfm/<场景名>/sparse/0/` 包含 COLMAP 相机、图像位姿、三维点及观测轨迹。相邻的 `images/` 目录是原图的符号链接。
+- `result.json` 包含各次重建的耗时、注册率、稀疏点数和高斯数量。
+- `python view.py runs/demo` 可在安装 Tk 的桌面环境中浏览已注册的相机。左右键切换，空格播放或暂停，Esc 退出。服务器上可用 `--snapshot` 输出 PNG。这里显示的是输入相机视角。
+
+## 实测与限制
+
+单卡 RTX 5090 上，24 张 RealEstate10K 图像热机中位数 0.207 秒。Mip-NeRF 360 Room 的 272 张建图照片全部注册，热机中位数 3.128 秒。计时覆盖读图到 GPU 地图就绪，初始化和最终 PLY 写盘单列。详见 [耗时分解](README.md#how-fast)。
+
+所有图像两两匹配，耗时随图像数量增加而快速增长。弱纹理、重复纹理、视差不足或内参不准都可能导致部分注册或重建失败。SfM 使用真实主点，InstantGS 后端默认主点位于图像中心。容器中请给 `/dev/shm` 预留足够空间。上游源码、许可与引用信息见 [第三方说明](THIRD_PARTY.md)。

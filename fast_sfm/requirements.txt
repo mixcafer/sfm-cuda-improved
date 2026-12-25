@@ -1,0 +1,6 @@
+# Install a CUDA-enabled build of PyTorch for your GPU.
+torch>=2.5
+numpy>=1.26
+Pillow>=10
+opencv-python-headless>=4.10
+# Optional for --score only: scipy>=1.11, pycolmap>=4.0

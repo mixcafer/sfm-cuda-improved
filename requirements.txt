@@ -1,0 +1,7 @@
+# Install CUDA-enabled torch 2.8 first, matching the local CUDA toolkit.
+numpy>=1.26
+Pillow>=10
+opencv-python-headless>=4.10
+setuptools>=69
+ninja>=1.11
+packaging>=23
