@@ -22,6 +22,21 @@ All 1,694 training images registered. Center and rotation measure **training cam
 
 [All scenes and error maps](docs/results/README.md) · [Reference vs. render](docs/results/README.md#eth3d-comparisons) · [Per-view CSV](docs/results/views.csv) · [Run the evaluation](docs/results/README.md#reproduce)
 
+## Room speed and quality
+
+On one RTX 5090, **instantsfm took 3.16 s from reading 272 images to a renderable GPU map**. With the same intrinsics, ReCoSplat took 4.76 s. instantsfm scored 2.14 dB higher on average and won 29 of the 39 held-out views by PSNR.
+
+| Method | Inputs | To GPU map ↓ | Process to PLY ↓ | PSNR ↑ | SSIM ↑ | LPIPS ↓ |
+|---|---|---:|---:|---:|---:|---:|
+| instantsfm · 1k | RGB + intrinsics | 3.160 s | 4.529 s | 21.78 | 0.7023 | 0.3411 |
+| ReCoSplat | RGB + intrinsics | 4.757 s | 11.667 s | 19.64 | 0.6429 | 0.4543 |
+| ReCoSplat | RGB only | 4.694 s | 11.666 s | 12.74 | 0.5123 | 0.5799 |
+| Graphdeco 3DGS · 30k | RGB + COLMAP model | — | 833.061 s | 31.65 | 0.9205 | 0.2171 |
+
+GPU times are medians of three runs after one warmup. Process times include startup, any weight loading and standard PLY export. Stock 3DGS starts from the dataset's camera poses and sparse points, so its time excludes SfM. ReCoSplat updates every eight images using 224 × 224 center crops. instantsfm processes the full set in one batch. All scores here use Graphdeco’s PNG evaluation at 1557 × 1038.
+
+[Protocol and timing breakdown](docs/results/room.md) · [39 paired views](docs/results/room-comparison.csv) · [Raw timings](docs/results/room-timings.json)
+
 ## How fast?
 
 Measured on one RTX 5090 with CUDA 12.8, PyTorch 2.8 and Python 3.12. The two examples below use the same 6,144-feature cap, full input resolution and 1,000-step training preset.

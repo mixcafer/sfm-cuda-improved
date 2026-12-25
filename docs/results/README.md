@@ -1,6 +1,6 @@
 # Held-out rendering and camera accuracy
 
-[Scene metrics and timings](scenes.csv) · [All 263 test views](views.csv) · [Reproduce](#reproduce) · [Project](../../README.md)
+[Room comparison with ReCoSplat and original 3DGS](room.md) · [Scene metrics and timings](scenes.csv) · [All 263 test views](views.csv) · [Reproduce](#reproduce) · [Project](../../README.md)
 
 ## Mip-NeRF 360
 
