@@ -1,4 +1,4 @@
-# instantsfm
+# sfm-cuda-improved
 
 输入一组无序照片和已知内参，在 GPU 上估计相机位姿、三角化稀疏点，再用 InstantGS 优化出 3D Gaussian 地图。无需预训练权重、输入位姿或安装 COLMAP。当前版本按整组照片做全局重建，可实时浏览建好的地图。
 
@@ -22,16 +22,16 @@
 
 ## Room 速度与画质对比
 
-同一张 RTX 5090、同一组内参，从读入 272 张图到 GPU 上得到可渲染的高斯地图，**instantsfm 用时 3.16 秒，ReCoSplat 用时 4.76 秒**。在 39 张留出图上，instantsfm 的平均 PSNR 高 2.14 dB，其中 29 张领先。
+同一张 RTX 5090、同一组内参，从读入 272 张图到 GPU 上得到可渲染的高斯地图，**sfm-cuda-improved 用时 3.16 秒，ReCoSplat 用时 4.76 秒**。在 39 张留出图上，sfm-cuda-improved 的平均 PSNR 高 2.14 dB，其中 29 张领先。
 
 | 方法 | 输入 | 读图到 GPU 地图 ↓ | 启动到写出 PLY ↓ | PSNR ↑ | SSIM ↑ | LPIPS ↓ |
 |---|---|---:|---:|---:|---:|---:|
-| instantsfm · 1,000 步 | RGB + 内参 | 3.160 s | 4.529 s | 21.78 | 0.7023 | 0.3411 |
+| sfm-cuda-improved · 1,000 步 | RGB + 内参 | 3.160 s | 4.529 s | 21.78 | 0.7023 | 0.3411 |
 | ReCoSplat | RGB + 内参 | 4.757 s | 11.667 s | 19.64 | 0.6429 | 0.4543 |
 | ReCoSplat | 纯 RGB | 4.694 s | 11.666 s | 12.74 | 0.5123 | 0.5799 |
 | 原版 Graphdeco 3DGS · 30,000 步 | RGB + COLMAP 模型 | — | 833.061 s | 31.65 | 0.9205 | 0.2171 |
 
-GPU 建图时间取预热一次后三次实测的中位数。进程时间包含启动、加载所需权重和导出标准 PLY。原版 3DGS 使用数据集自带的相机位姿与稀疏点，不计 SfM。ReCoSplat 输入 224 × 224 中心裁剪图，每 8 张更新一次。instantsfm 一次处理整组照片。此表统一用 Graphdeco 评分脚本对 1557 × 1038 的完整 PNG 评分。
+GPU 建图时间取预热一次后三次实测的中位数。进程时间包含启动、加载所需权重和导出标准 PLY。原版 3DGS 使用数据集自带的相机位姿与稀疏点，不计 SfM。ReCoSplat 输入 224 × 224 中心裁剪图，每 8 张更新一次。sfm-cuda-improved 一次处理整组照片。此表统一用 Graphdeco 评分脚本对 1557 × 1038 的完整 PNG 评分。
 
 [评测协议与耗时明细](docs/results/room.md) · [39 张逐帧对照](docs/results/room-comparison.csv) · [计时记录](docs/results/room-timings.json)
 

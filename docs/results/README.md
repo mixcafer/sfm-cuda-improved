@@ -4,7 +4,7 @@
 
 ## Mip-NeRF 360
 
-We reconstructed all nine scenes with the same [release](https://github.com/mixcafer/instantsfm/tree/e4399f1a27d00d7e40afb36b107b976bfe1ed33f). The 246 held-out photographs were excluded before feature extraction. Reconstruction used RGB and the shared pinhole calibration. Reference poses entered only the evaluation.
+We reconstructed all nine scenes with the same [release](https://github.com/mixcafer/sfm-cuda-improved/tree/e4399f1a27d00d7e40afb36b107b976bfe1ed33f). The 246 held-out photographs were excluded before feature extraction. Reconstruction used RGB and the shared pinhole calibration. Reference poses entered only the evaluation.
 
 | Scene | Train / test | Build ↓ | PSNR ↑ | SSIM ↑ | LPIPS ↓ | Center ↓ | Rotation ↓ |
 |---|---:|---:|---:|---:|---:|---:|---:|
