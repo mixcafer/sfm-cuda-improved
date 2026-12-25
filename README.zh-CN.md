@@ -2,6 +2,24 @@
 
 输入一组无序照片和已知内参，在 GPU 上估计相机位姿、三角化稀疏点，再用 InstantGS 优化出 3D Gaussian 地图。无需预训练权重、输入位姿或安装 COLMAP。当前版本按整组照片做全局重建，可实时浏览建好的地图。
 
+## 留出视角效果与精度
+
+| Bicycle · 22.32 dB | Kitchen · 32.05 dB | Room · 22.13 dB |
+|:---:|:---:|:---:|
+| [![Bicycle 留出视角渲染](docs/results/images/bicycle.webp)](docs/results/images/bicycle.webp) | [![Kitchen 留出视角渲染](docs/results/images/kitchen.webp)](docs/results/images/kitchen.webp) | [![Room 留出视角渲染](docs/results/images/room.webp)](docs/results/images/room.webp) |
+
+上图是 [Mip-NeRF 360](https://jonbarron.info/mipnerf360/) 中未参与建图的视角。图注给出各场景测试列表中间帧的**单帧 PSNR**。下表用全部留出图评分，先求每个场景的平均值，再按场景等权平均。
+
+| 场景 | 建图 / 留出 | 耗时 ↓ | PSNR ↑ | SSIM ↑ | LPIPS ↓ | 中心误差 ↓ | 旋转误差 ↓ |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 室内 4 场 | 981 / 141 | 3.245 s | 27.17 | 0.858 | 0.282 | 0.214% | 0.126° |
+| 室外 5 场 | 713 / 105 | 1.688 s | 22.45 | 0.665 | 0.324 | 0.120% | 0.029° |
+| **全部 9 场** | 1,694 / 246 | 2.380 s | 24.54 | 0.751 | 0.306 | 0.162% | 0.072° |
+
+1,694 张建图照片全部注册。中心误差和旋转误差只衡量**训练相机**与参考轨迹的一致性。每个场景仅用训练相机对齐一次，246 个留出视角均未做单独位姿优化。耗时为单张 RTX 5090 上各场景热机中位数的平均值。
+
+[完整结果与误差图](docs/results/README.md) · [原图与渲染对照](docs/results/README.md#eth3d-comparisons) · [逐帧 CSV](docs/results/views.csv) · [复现步骤](docs/results/README.md#reproduce)
+
 ## 安装
 
 按 [英文安装说明](README.md#build) 准备 CUDA 工具链、PyTorch 和 Python 环境，运行 `make JOBS=6` 和 `make test`。测试会自行生成图像，检查相机恢复、留出图隔离、PLY 导出和重新渲染。只需 SfM 时可运行 `make sfm`。

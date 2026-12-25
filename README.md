@@ -4,6 +4,24 @@
 
 [中文说明](README.zh-CN.md) · [SfM reference](fast_sfm/README.md) · [Attribution](THIRD_PARTY.md)
 
+## Held-out views
+
+| Bicycle · 22.32 dB | Kitchen · 32.05 dB | Room · 22.13 dB |
+|:---:|:---:|:---:|
+| [![Bicycle held-out rendering](docs/results/images/bicycle.webp)](docs/results/images/bicycle.webp) | [![Kitchen held-out rendering](docs/results/images/kitchen.webp)](docs/results/images/kitchen.webp) | [![Room held-out rendering](docs/results/images/room.webp)](docs/results/images/room.webp) |
+
+These are renders of [Mip-NeRF 360](https://jonbarron.info/mipnerf360/) cameras excluded from reconstruction. Each caption gives the **single-frame PSNR** of the middle test view. The table averages all test views within each scene, then weights scenes equally.
+
+| Scene | Train / test | Build ↓ | PSNR ↑ | SSIM ↑ | LPIPS ↓ | Center ↓ | Rotation ↓ |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Indoor · 4 | 981 / 141 | 3.245 s | 27.17 | 0.858 | 0.282 | 0.214% | 0.126° |
+| Outdoor · 5 | 713 / 105 | 1.688 s | 22.45 | 0.665 | 0.324 | 0.120% | 0.029° |
+| **All 9** | 1,694 / 246 | 2.380 s | 24.54 | 0.751 | 0.306 | 0.162% | 0.072° |
+
+All 1,694 training images registered. Center and rotation measure **training camera** agreement after one similarity alignment per scene. The 246 test views received no pose refinement. Build time is the mean of the scene medians on one RTX 5090.
+
+[All scenes and error maps](docs/results/README.md) · [Reference vs. render](docs/results/README.md#eth3d-comparisons) · [Per-view CSV](docs/results/views.csv) · [Run the evaluation](docs/results/README.md#reproduce)
+
 ## How fast?
 
 Measured on one RTX 5090 with CUDA 12.8, PyTorch 2.8 and Python 3.12. The two examples below use the same 6,144-feature cap, full input resolution and 1,000-step training preset.
